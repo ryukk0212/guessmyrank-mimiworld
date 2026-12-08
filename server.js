@@ -204,5 +204,13 @@ app.delete("/api/bot/reports/:id", botAuth, async (req, res) => { db.reports = d
 app.delete("/api/bot/bugs/:id", botAuth, async (req, res) => { db.bugs = db.bugs.filter(b => b.id !== req.params.id); await save(); res.json({ ok: true }); });
 app.delete("/api/bot/shadowbans/:uid", botAuth, async (req, res) => { db.shadowbans = db.shadowbans.filter(b => b.uid !== req.params.uid); await save(); res.json({ ok: true }); });
 app.post("/api/bot/appearance", botAuth, async (req, res) => { const { name, accent } = req.body; if (name) settings.name = name; if (accent) settings.accent = accent; await saveSettings(); res.json({ ok: true, settings }); });
-
+app.post("/api/bot/ban", botAuth, async (req, res) => { 
+  const { uid, pseudo } = req.body; 
+  if(!uid) return res.status(400).json({ error: "UID requis" });
+  if (!db.bans.some(b => b.uid === uid)) { 
+    db.bans.push({ id: id(), uid, pseudo, date: Date.now() }); 
+    await save(); 
+  } 
+  res.json({ ok: true }); 
+});
 app.listen(PORT, () => console.log("Mimi World sur http://localhost:" + PORT));
