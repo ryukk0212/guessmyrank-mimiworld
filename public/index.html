@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Mimi World · Guess My Rank</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" id="fav" href="data:,">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#b026ff">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root{--bg:#050005;--card:#0a000f;--line:#3d0052;--tx:#f0e6ff;--mut:#a487b8;--p:#b026ff;--p2:color-mix(in srgb,var(--p) 55%,white);--bg2:#15001a;--bar:#0a000fee;--overlay:#000b;--on-accent:#ffffff;--hover-line:#5e0080;--snow:#d17aff;--success-bg:#0d2a1e;box-sizing:border-box;}
+[data-theme="light"]{--bg:#faf5ff;--card:#ffffff;--line:#e6d5f0;--tx:#1a0d16;--mut:#8a7384;--p:#b026ff;--p2:color-mix(in srgb,var(--p) 60%,white);--bg2:#f4ebef;--bar:#ffffffdd;--overlay:#0006;--on-accent:#ffffff;--hover-line:#d4a8ba;--snow:#e8b8c8;--success-bg:#d4f0e0;}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(ellipse at 15% 0,color-mix(in srgb,var(--p) 20%,transparent) 0,transparent 45%),radial-gradient(ellipse at 90% 60%,color-mix(in srgb,var(--p) 14%,transparent) 0,transparent 45%),var(--bg);color:var(--tx);font:400 14px Manrope,system-ui,sans-serif;min-height:100vh;cursor:url('/cursor-normal.png') 16 16,auto; overflow-x: hidden;transition:background-color .25s ease,color .25s ease;}
+[data-theme="light"] body{background:radial-gradient(ellipse at 15% 0,color-mix(in srgb,var(--p) 15%,transparent) 0,transparent 45%),radial-gradient(ellipse at 90% 60%,color-mix(in srgb,var(--p) 10%,transparent) 0,transparent 45%),var(--bg);}
+a,button,.opt,.rk,.tabs span,input[type=checkbox]{cursor:url('/cursor-pointer.png') 16 16,pointer;}
+button,.rk,.opt{-webkit-tap-highlight-color:transparent; user-select:none;}
+#bgimg,#dim{position:fixed;inset:-60px;background-size:cover;background-position:center;z-index:0;pointer-events:none}#dim{inset:0;background:var(--bg);opacity:0}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:auto;padding:max(28px,env(safe-area-inset-top)) 18px 60px}
+.logo{font:800 44px Syne,sans-serif;color:var(--p);text-align:center;letter-spacing:-1px; text-shadow:0 0 20px color-mix(in srgb,var(--p) 60%,transparent);}
+.sub{text-align:center;font-size:11px;letter-spacing:.35em;color:var(--p);margin-top:6px}
+.nav{display:flex;gap:10px;justify-content:center;margin:22px 0 34px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--tx);padding:12px 20px;border-radius:14px;font:800 14px Manrope;}
+.btn.pink,.go{background:linear-gradient(135deg,var(--p),var(--p2));color:var(--on-accent);border:0;box-shadow:0 8px 30px color-mix(in srgb,var(--p) 35%,transparent)}
+.btn:disabled,.go:disabled{opacity:.45;cursor:not-allowed}
+h1{font:800 clamp(30px,6vw,48px) Syne;margin:6px 0 8px;letter-spacing:-1px}
+.title-game{font-family:'Bebas Neue',sans-serif;font-size:clamp(45px,9vw,75px);letter-spacing:2px;color:var(--tx);text-shadow:0 0 15px color-mix(in srgb,var(--p) 60%,transparent);margin:10px 0 5px;text-transform:uppercase;line-height:1.1;}
+[data-theme="light"] .title-game{text-shadow:0 0 20px color-mix(in srgb,var(--p) 28%,transparent);}
+.lead{color:var(--mut);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.vprev{margin-top:4px}.vprev video,.vprev iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;max-height:460px}.vprev iframe{margin-top:12px}.chg{display:block;text-align:center;font-size:13px;color:var(--mut);margin-top:10px;}.chg u{color:var(--p)}.full{grid-column:1/-1}.cols{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.col{display:flex;flex-direction:column;gap:20px}@media(max-width:820px){.cols{display:flex;flex-direction:column}.col{display:contents}}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:22px;padding:24px;margin-bottom:0}.stack>.card,.stack>.bar{margin-bottom:16px}
+.step{display:flex;gap:12px;align-items:center;margin-bottom:14px}.step b{min-width:36px;height:36px;border:1px solid var(--p);color:var(--p2);border-radius:50%;display:grid;place-items:center;font-size:13px}.step h3{margin:0;font-size:17px}.step small{color:var(--mut)}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:14px 0}.tabs span{padding:8px 0;color:var(--mut)}.tabs .on{color:var(--p2);border-bottom:2px solid var(--p)}
+.drop{border:1.5px dashed var(--line);border-radius:16px;height:190px;display:grid;place-items:center;text-align:center;color:var(--mut);transition:.2s}.drop b{color:var(--tx);font-size:16px}
+input[type=text], input[type=password], textarea{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:14px;font:inherit; font-family:inherit;}input:focus{outline:1px solid var(--p)}
+label.f{display:block;font-weight:600;font-size:12px;margin:12px 0 6px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:18px;display:flex;gap:10px;align-items:center}.opt i{width:18px;height:18px;border-radius:50%;border:2px solid var(--hover-line)}.opt.on{border-color:var(--p);background:color-mix(in srgb,var(--p) 14%,var(--bg2))}.opt.on i{background:var(--p);border-color:var(--p)}
+.ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ranks.nine{grid-template-columns:repeat(9,1fr)}@media(max-width:700px){.ranks.nine{grid-template-columns:repeat(3,1fr)}}
+.rk{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 6px;text-align:center;font-weight:700;font-size:12px;transition:background 0.2s, border-color 0.2s, transform 0.1s;}
+.rk:hover{border-color:var(--hover-line)}.rk:active{transform:scale(0.96)}.rk.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,var(--card));box-shadow:0 0 0 1px var(--c) inset}
+.gem img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;}.gem.img{background:none;clip-path:none}
+.gem{width:38px;height:42px;margin:0 auto 8px;background:linear-gradient(145deg,#fff8,var(--c) 45%,#0006);clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%)}
+.divs{display:flex;gap:8px;margin-top:10px}.divs .opt{padding:10px 16px}
+.chk{display:flex;gap:10px;font-size:11px;color:var(--mut);margin:0 0 16px;align-items:flex-start}
+.go{width:100%;padding:15px;border-radius:14px;font:800 15px Manrope;}
+.note{font-size:11px;color:var(--mut);margin-top:10px}.err{color:#ff6b8b;font-size:12px;margin-top:8px}
+video,iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000;display:block}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:11px;margin-left:8px;color:var(--mut)}
+.pill.smurf{background:#b026ff;color:var(--on-accent);font-weight:800;border:0;}
+.modal{position:fixed;inset:0;background:var(--overlay);display:grid;place-items:center;padding:16px;z-index:9}
+.mb{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(480px,100%);max-height:92vh;overflow:auto; position: relative;}
+.res{text-align:center;font:800 28px Syne;margin:0 0 16px}.res.ok{color:#2fcf86}.res.ko{color:var(--p)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmp>div{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:var(--bg2)}.cmp small{font-size:10px;letter-spacing:.15em;color:var(--mut)}.cmp .g{border-color:#2fcf86;background:var(--success-bg)}.cmp b{display:block;font-size:20px}
+.acc{margin:14px 0;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg2);display:flex;justify-content:space-between;font-weight:700}
+.vr{margin:10px 0}.vr div:first-child{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}.vr .t{height:7px;background:var(--line);border-radius:9px;overflow:hidden}.vr .t i{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--p2));border-radius:9px}
+.empty{text-align:center;padding:50px 10px;color:var(--mut)}
+.lk{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--tx);text-decoration:none;font-weight:800;width:100%}
+.lk i{width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--lc) 30%,var(--card));display:grid;place-items:center;font-size:20px;font-style:normal;overflow:hidden;flex:none}.lk i img{width:100%;height:100%;object-fit:cover}
+.lk span{flex:1}.lk small{display:block;font-weight:400;color:var(--mut);font-size:12px}.lk em{font-style:normal;opacity:.7}
+.lk.big{background:linear-gradient(135deg,var(--lc),color-mix(in srgb,var(--lc) 55%,white));color:var(--on-accent);border:0;box-shadow:0 8px 30px color-mix(in srgb,var(--lc) 35%,transparent)}.lk.big i{background:#fff4}.lk.big small{color:color-mix(in srgb,var(--on-accent) 80%,transparent)}
+.lk.sm{width:auto;padding:8px 16px 8px 8px;border-radius:14px}.lk.sm i{width:30px;height:30px;font-size:15px;border-radius:9px}
+.foot{max-width:940px;margin:50px auto 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:12px}.foot .copy{width:100%}.copy{text-align:center;font-size:10px;letter-spacing:.25em;color:var(--p);margin-top:18px}
+.lb-row{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid var(--line);align-items:center;gap:10px}.lb-row:last-child{border:0}
+.badge{background:var(--p);color:var(--on-accent);padding:2px 8px;border-radius:8px;font-weight:800;font-size:12px;margin-left:8px}
+.avatar-img{width:32px;height:32px;border-radius:50%;background:var(--line);object-fit:cover;}
+.profile-modal{position:fixed;inset:0;background:var(--overlay);display:grid;place-items:center;padding:16px;z-index:10}
+.comments-box{margin-top:20px;border-top:1px solid var(--line);padding-top:15px;}
+.cmt{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px;}
+.top-right-actions{position:absolute;top:20px;right:20px;z-index:100;display:flex;gap:10px;align-items:center;}
+.theme-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--tx);font-size:20px;display:grid;place-items:center;box-shadow:0 4px 15px #0008;transition:0.25s;padding:0;line-height:1;}
+.theme-btn:hover{background:var(--p);color:var(--on-accent);border-color:var(--p);transform:translateY(-2px) rotate(15deg);}
+.bug-btn{background:var(--card);border:1px solid var(--line);color:var(--tx);padding:10px 16px;border-radius:30px;font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 4px 15px #0008;transition:0.2s;}
+.bug-btn:hover{background:var(--p);color:var(--on-accent);border-color:var(--p);transform:translateY(-2px);}
+@media(max-width:520px){ .top-right-actions{flex-direction:column;align-items:flex-end;gap:8px;} .theme-btn{width:40px;height:40px;font-size:17px;} .bug-btn{padding:8px 12px;font-size:12px;} }
+.snow{position:fixed;top:-10px;color:var(--snow);opacity:0.6;pointer-events:none;z-index:0;font-size:1.2rem;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(105vh);}}
+.christmas-lights{display:flex;justify-content:center;gap:5px;margin-top:5px;}
+.light{width:10px;height:15px;border-radius:5px;background:red;box-shadow:0 0 10px red;animation:blink 2s infinite alternate;}
+.light:nth-child(2n){background:green;box-shadow:0 0 10px green;animation-delay:0.5s;}
+.light:nth-child(3n){background:gold;box-shadow:0 0 10px gold;animation-delay:1s;}
+@keyframes blink{from{opacity:0.4}to{opacity:1}}
+.user-badge{position:absolute;top:20px;left:20px;z-index:99;display:flex;align-items:center;gap:10px;background:var(--bar);border:1px solid var(--line);padding:6px 14px 6px 6px;border-radius:30px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 15px #0008;cursor:url('/cursor-pointer.png') 16 16,pointer;transition:0.2s;}
+.user-badge:hover{border-color:var(--p);transform:translateY(-2px);}
+.user-badge img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--line);flex:none;}
+.user-badge .ph{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));display:grid;place-items:center;font-weight:800;color:var(--on-accent);font-size:14px;flex:none;}
+.user-badge span{font-weight:800;font-size:14px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media(max-width:640px){.user-badge span{display:none;}.user-badge{padding:4px;}}
+.profile-modal.onboarding-overlay{background:#0008;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:200;}
+.profile-modal.onboarding-overlay .mb{animation:slideUp .35s cubic-bezier(.2,.8,.2,1);}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.lbl-file{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font-weight:700;font-size:13px;cursor:url('/cursor-pointer.png') 16 16,pointer;transition:.2s;}
+.lbl-file:hover{border-color:var(--p);background:color-mix(in srgb,var(--bg2) 80%,var(--p));}
+.shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+.patch-card{background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:20px;position:relative;}
+.patch-card::before{content:'';position:absolute;left:-1px;top:20px;bottom:20px;width:3px;background:var(--p);border-radius:4px;}
+.patch-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:15px;}
+.patch-title{font-size:18px;font-weight:800;margin:0;color:var(--tx);}
+.patch-ver{background:color-mix(in srgb,var(--p) 20%,transparent);color:var(--p2);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800;}
+.patch-date{color:var(--mut);font-size:12px;font-weight:600;}
+.patch-list{list-style:none;padding:0;margin:0;}
+.patch-list li{position:relative;padding-left:20px;margin-bottom:10px;color:var(--tx);font-size:14px;}
+.patch-list li::before{content:'✦';position:absolute;left:0;color:var(--p);}
+.close-btn {position: absolute;right: 15px;top: 15px;cursor: pointer !important;padding: 10px;font-size: 20px;font-weight: bold;z-index: 50;color: var(--tx);transition: 0.2s;}
+.close-btn:hover {color: var(--p);transform: scale(1.1);}
+.elo-badge { font-size: 11px; background: var(--bg2); padding: 2px 8px; border-radius: 12px; border: 1px solid var(--line); font-weight: bold; margin-left: 8px; }
+</style></head><body><div id="bgimg"></div><div id="dim"></div>
+
+<div class="top-right-actions">
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
+  <button class="bug-btn" onclick="openBug()">🐞 Signaler un bug</button>
+</div>
+<div id="snow-container"></div>
+
+<div class="wrap" id="app"></div>
+<script>
+const R=[["Fer","#8a8f98"],["Bronze","#a9743b"],["Argent","#c5ccd6"],["Or","#f0b43c"],["Platine","#3fb5c9"],["Diamant","#b67cf2"],["Ascendant","#2fcf86"],["Immortel","#e0476b"],["Radiant","#f6e3a1"]];
+const C=n=>R.find(r=>r[0]===n)[1];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let uid=ls("om_uid",null);if(!uid){uid="u"+Math.random().toString(36).slice(2,12);sv("om_uid",uid)}
+let myPseudo=ls("om_pseudo",""), myAvatar=ls("om_avatar",""), tmpAvatar = "";
+
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
+
+let S={name:"Mimi World",tagline:"GUESS MY RANK · VALORANT",accent:"#b026ff",bg:"#050005",bgImage:"",blur:18,dim:.6,favicon:"",violetFilter:true,
+ submitBlocks:[{id:"clip",w:"half"},{id:"rank",w:"half"},{id:"identity",w:"half"},{id:"platform",w:"half"},{id:"send",w:"full"}],playBlocks:["filters","info","video","ranks"],patchnotes:[],links:[]};
+let clips=[],played=ls("om_played",{}),f={tab:"up",platform:"",rank:"",div:"",file:null,err:"",smurf:false},cur=0,filter="all",pick="";
+let streak=ls("om_streak",0), defiMode=false, defiCur=0, defiScore=0, defiClips=[];
+const ytId=u=>{const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null};
+const medalId=u=>{const m=String(u).match(/medal\.tv\/(?:games\/[^/]+\/)?clips?\/([a-zA-Z0-9]+)/);return m?m[1]:null};
+const gem=n=>`<div class="gem" style="--c:${C(n)}"><img src="ranks/${n.toLowerCase()}.png" alt="" onload="this.parentNode.classList.add('img')" onerror="this.remove()"></div>`;
+const view=()=>location.hash.startsWith("#u/")?"profile":location.hash==="#play"?"play":location.hash==="#top"?"top":location.hash==="#patchnotes"?"patchnotes":"submit";
+const safe=u=>/^(https?:\/\/|mailto:)/i.test(u||"")?esc(u):"#";
+const getEloRank = (elo) => {
+  if (elo < 500) return "Fer"; if (elo < 1000) return "Bronze"; if (elo < 1500) return "Argent";
+  if (elo < 2000) return "Or"; if (elo < 2500) return "Platine"; if (elo < 3000) return "Diamant";
+  if (elo < 3500) return "Ascendant"; if (elo < 4000) return "Immortel"; return "Radiant";
+};
+
+function applyTheme(theme){ document.documentElement.setAttribute('data-theme', theme); const btn = document.getElementById('theme-btn'); if(btn) btn.textContent = theme === 'light' ? '☀️' : '🌙'; sv('om_theme', theme); if(theme === 'light'){ document.documentElement.style.removeProperty('--bg'); } else { document.documentElement.style.setProperty('--bg', S.bg); } }
+function toggleTheme(){ const current = document.documentElement.getAttribute('data-theme') || 'dark'; applyTheme(current === 'light' ? 'dark' : 'light'); }
+applyTheme(ls('om_theme', 'dark'));
+
+const snowContainer = document.getElementById('snow-container');
+for(let i=0; i<40; i++) { let flake = document.createElement('div'); flake.className = 'snow'; flake.innerHTML = '❄'; flake.style.left = Math.random() * 100 + 'vw'; flake.style.animationDuration = Math.random() * 3 + 4 + 's'; flake.style.opacity = Math.random() * 0.7 + 0.1; flake.style.fontSize = Math.random() * 15 + 10 + 'px'; snowContainer.appendChild(flake); }
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.connect(gain); gain.connect(audioCtx.destination);
+  if (type === 'click') { osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime); gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1); osc.start(); osc.stop(audioCtx.currentTime + 0.1); }
+  else if (type === 'success') { osc.type = 'triangle'; osc.frequency.setValueAtTime(400, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1); gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3); osc.start(); osc.stop(audioCtx.currentTime + 0.3); }
+  else if (type === 'fail') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(300, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3); gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3); osc.start(); osc.stop(audioCtx.currentTime + 0.3); }
+}
+document.addEventListener('click', (e) => { if(e.target.closest('button') || e.target.closest('.rk') || e.target.closest('.opt')) playSound('click'); });
+
+function openBug(){ const m = document.createElement("div"); m.className = "profile-modal"; m.innerHTML = `<div class="mb"><div class="close-btn" onclick="this.closest('.profile-modal').remove()">✕</div><h3 style="margin-top:0; color:#b026ff;">Signaler un bug 🐞</h3><label class="f">Pseudo</label><input type="text" id="bug-pseudo" value="${esc(myPseudo)}" placeholder="Anonyme"><label class="f" style="margin-top:15px">Description</label><textarea id="bug-desc" rows="4" placeholder="Décris..."></textarea><label class="f" style="margin-top:15px">Capture (Optionnel)</label><input type="file" id="bug-media" accept="image/*,video/*"><button class="go" style="margin-top:20px;" onclick="sendBug(this)">Envoyer le rapport</button></div>`; document.body.appendChild(m); }
+async function sendBug(btn){ const modal = btn.closest('.profile-modal'), pseudo = modal.querySelector("#bug-pseudo").value, desc = modal.querySelector("#bug-desc").value, file = modal.querySelector("#bug-media").files[0]; if(!desc) return alert("Décris le bug !"); const fd = new FormData(); fd.append("pseudo", pseudo); fd.append("desc", desc); if(file) fd.append("media", file); btn.textContent = "Envoi..."; btn.disabled = true; try { const r = await fetch("/api/bugs", {method:"POST", body:fd}); if(r.ok) { modal.innerHTML = `<div class="mb" style="text-align:center;"><div style="font-size:52px;margin-bottom:8px;">✅</div><h2 style="color:#2fcf86;margin:0 0 10px;">Merci !</h2><p style="color:var(--mut);margin:0 0 22px;">Rapport transmis.</p><button class="go" onclick="this.closest('.profile-modal').remove()">Fermer</button></div>`; } else throw new Error(); } catch(e) { alert("Erreur."); btn.textContent = "Envoyer le rapport"; btn.disabled = false; } }
+
+function renderUserBadge(){ let el = document.getElementById("user-badge-el"); if(!el){ el = document.createElement("div"); el.id="user-badge-el"; document.body.appendChild(el); } const initial = (myPseudo || "?")[0].toUpperCase(); el.innerHTML = `<div class="user-badge" onclick="openProfile()">${myAvatar ? `<img src="${esc(myAvatar)}" alt="">` : `<div class="ph">${initial}</div>`}<span>${esc(myPseudo || "Invité")}</span></div>`; }
+
+function openProfile(){
+  const m = document.createElement("div"); m.className = "profile-modal";
+  const initial = (myPseudo || "?")[0].toUpperCase();
+  m.innerHTML = `<div class="mb"><div class="close-btn" onclick="this.closest('.profile-modal').remove()">✕</div><h3 style="margin-top:0">Ton Profil</h3><label class="f">Pseudo</label><input type="text" id="p-pseudo" value="${esc(myPseudo)}" placeholder="Ton pseudo"><label class="f" style="margin-top:15px">Photo de profil</label><div style="display:flex;align-items:center;gap:15px;margin:10px 0 20px;"><img id="p-avatar-preview" src="${myAvatar||''}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;background:var(--line);border:1px solid var(--line);${myAvatar?'':'display:none;'}"><div id="p-avatar-ph" style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));display:${myAvatar?'none':'grid'};place-items:center;font-weight:800;color:var(--on-accent);font-size:28px;">${initial}</div><label class="lbl-file">📷 Choisir<input type="file" id="p-avatar-file" accept="image/*" hidden></label></div><button class="go" id="p-save-btn" onclick="saveProfile(this)">Enregistrer</button></div>`;
+  document.body.appendChild(m); tmpAvatar = myAvatar || "";
+  const fi = m.querySelector("#p-avatar-file"), pv = m.querySelector("#p-avatar-preview"), ph = m.querySelector("#p-avatar-ph"), btn = m.querySelector("#p-save-btn");
+  fi.onchange = async () => { const file = fi.files[0]; if(!file) return; pv.src = URL.createObjectURL(file); pv.style.display = "block"; ph.style.display = "none"; const fd = new FormData(); fd.append("img", file); btn.dataset.loading = "true"; btn.textContent = "Chargement..."; fi.parentNode.style.opacity = "0.5"; try { const r = await fetch("/api/upload-avatar", {method:"POST", body:fd}); if(r.ok){ tmpAvatar = (await r.json()).url; pv.src = tmpAvatar; btn.textContent = "Enregistrer"; btn.dataset.loading = "false"; } else alert("Erreur upload"); } catch(e){ alert("Erreur upload"); btn.textContent = "Enregistrer"; btn.dataset.loading = "false"; } finally { fi.parentNode.style.opacity = "1"; } };
+}
+
+function saveProfile(btn){ if (btn.dataset.loading === "true") return alert("Patiente, l'image charge..."); const modal = btn.closest('.profile-modal'); myPseudo = modal.querySelector("#p-pseudo").value.trim() || "Anonyme"; myAvatar = tmpAvatar || myAvatar || ""; sv("om_pseudo", myPseudo); sv("om_avatar", myAvatar); sv("om_onboarded", true); modal.remove(); renderUserBadge(); render(); }
+
+function showOnboarding(){ if(document.getElementById("onboarding")) return; const m = document.createElement("div"); m.className = "profile-modal onboarding-overlay"; m.id = "onboarding"; m.innerHTML = `<div class="mb" style="width:min(430px,100%);"><h2 style="margin:0 0 6px;color:var(--p);font-family:Syne,sans-serif;">Bienvenue 👋</h2><p style="color:var(--mut);margin:0 0 20px;font-size:13px;">Choisis ton pseudo et ta pdp.</p><label class="f">Pseudo</label><input type="text" id="ob-pseudo" value="${esc(myPseudo)}" placeholder="Ton pseudo"><label class="f" style="margin-top:15px">Photo de profil</label><div style="display:flex;align-items:center;gap:15px;margin:10px 0 20px;"><img id="ob-avatar-preview" src="${myAvatar||''}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;background:var(--line);border:1px solid var(--line);${myAvatar?'':'display:none;'}"><div id="ob-avatar-ph" style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));display:${myAvatar?'none':'grid'};place-items:center;font-weight:800;color:var(--on-accent);font-size:28px;">?</div><label class="lbl-file">📷 Choisir<input type="file" id="ob-avatar-file" accept="image/*" hidden></label></div><div style="display:flex;gap:10px;"><button class="go" id="ob-save" style="flex:1;">Enregistrer</button><button class="btn" onclick="skipOnboarding()">Passer</button></div></div>`; document.body.appendChild(m); tmpAvatar = myAvatar || ""; const fi = m.querySelector("#ob-avatar-file"), pv = m.querySelector("#ob-avatar-preview"), ph = m.querySelector("#ob-avatar-ph"); fi.onchange = async () => { const file = fi.files[0]; if(!file) return; pv.src = URL.createObjectURL(file); pv.style.display = "block"; ph.style.display = "none"; const fd = new FormData(); fd.append("img", file); try { const r = await fetch("/api/upload-avatar", {method:"POST", body:fd}); if(r.ok){ tmpAvatar = (await r.json()).url; pv.src = tmpAvatar; } } catch(e){} }; m.querySelector("#ob-save").onclick = () => { const pseudo = m.querySelector("#ob-pseudo").value.trim(); if(!pseudo) return alert("Choisis un pseudo !"); myPseudo = pseudo; myAvatar = tmpAvatar || ""; sv("om_pseudo", myPseudo); sv("om_avatar", myAvatar); sv("om_onboarded", true); m.remove(); renderUserBadge(); render(); }; }
+function skipOnboarding(){ const m = document.getElementById("onboarding"); if(m) m.remove(); sv("om_onboarded", true); }
+
+function apply(){ const r=document.documentElement.style; r.setProperty("--p",S.accent); const isLight = document.documentElement.getAttribute('data-theme') === 'light'; if(isLight){ r.removeProperty("--bg"); } else { r.setProperty("--bg",S.bg); } document.title=S.name+" · Guess My Rank";if(S.favicon)$("#fav").href=S.favicon; const b=$("#bgimg"); const finalBg = S.bgImage || (S.violetFilter ? '/kurumi-bg.jpg' : ''); b.style.backgroundImage = finalBg ? `url("${finalBg}")` : "none"; b.style.backgroundSize = "cover"; b.style.backgroundPosition = "center"; if (S.violetFilter) { b.style.filter = `blur(${S.blur}px) sepia(1) hue-rotate(250deg) saturate(3) brightness(0.4)`; } else { b.style.filter = `blur(${S.blur}px)`; } $("#dim").style.opacity = finalBg ? S.dim : 0; }
+function lsz(l){const w=l.w>0?l.w:(l.big?420:210);return `width:min(100%,${w}px);`+(l.h>0?`min-height:${l.h}px;`:"")}
+
+function getAutoLogo(l) { 
+    if (l.iconImg) return l.iconImg; 
+    const text = (l.label + " " + l.sub + " " + l.url).toLowerCase(); 
+    
+    // On utilise Clearbit pour récupérer les logos automatiquement depuis internet
+    if (text.includes("discord")) return "/logos/discord.png"; 
+    if (text.includes("tiktok")) return "/logos/tiktok.png"; 
+    if (text.includes("twitch")) return "https://logo.clearbit.com/twitch.tv";
+    if (text.includes("instant gaming") || text.includes("instant-gaming")) return "https://logo.clearbit.com/instant-gaming.com";
+    if (text.includes("uhqstream")) return "https://logo.clearbit.com/uhqstream.com";
+    if (text.includes("uwuanime")) return "https://logo.clearbit.com/uwuanime.com";
+    if (text.includes("paypal")) return "https://logo.clearbit.com/paypal.com";
+    if (text.includes("gmail") || text.includes("mailto:") || text.includes("contact")) return "https://logo.clearbit.com/gmail.com";
+    if (text.includes("medal")) return "/logos/medal.png"; 
+    if (text.includes("youtube") || text.includes("youtu.be")) return "https://logo.clearbit.com/youtube.com"; 
+    return null; 
+}
+
+function lk(l,sm){ const finalImg = getAutoLogo(l); const ic = finalImg ? `<img src="${esc(finalImg)}" alt="">` : esc(l.icon||"🔗"); return `<a class="lk ${sm?"sm":l.big?"big":""}" style="--lc:${esc(l.color)};${sm&&!(l.w>0)?"":lsz(l)}" href="${safe(l.url)}" target="_blank" rel="noopener"><i>${ic}</i><span>${esc(l.label)}${!sm&&l.sub?`<small>${esc(l.sub)}</small>`:""}</span>${sm?"":"<em>↗</em>"}</a>`; }
+function nav(){ return `<div class="logo">${esc(S.name)}</div><div class="christmas-lights"><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div></div><div class="sub">${esc(S.tagline)}</div><div class="nav"><button class="btn ${view()==="submit"?"pink":""}" onclick="location.hash='submit'">Envoyer mon clip</button><button class="btn ${view()==="play"?"pink":""}" onclick="location.hash='play'">Jouer</button><button class="btn ${view()==="top"?"pink":""}" onclick="location.hash='top'">🏆 Classement</button><button class="btn ${view()==="patchnotes"?"pink":""}" onclick="location.hash='patchnotes'">📝 Patch Notes</button><button class="btn" onclick="openProfile()">⚙️ Profil</button>${S.links.filter(l=>l.pos==="top").map(l=>lk(l,1)).join("")}</div>`; }
+function foot(){return `<div class="foot">${S.links.filter(l=>l.pos==="bottom").map(l=>lk(l)).join("")}<div class="copy">— © ${new Date().getFullYear()} ${esc(S.name)} — Joyeuses fêtes 🎄</div></div>`}
+
+// NOUVEAU : Vue Profil Public
+async function profileView(){
+  const pseudo = location.hash.split("/")[1];
+  if(!pseudo) { location.hash = "top"; return ""; }
+  try {
+    const res = await (await fetch("/api/user/" + encodeURIComponent(pseudo))).json();
+    if(res.error) return `<div class="card empty"><h1>Joueur introuvable</h1></div>`;
+    
+    const u = res.user;
+    const rankElo = getEloRank(u.elo);
+
+    return `<div style="text-align:center; margin-bottom:30px;">
+      <img src="${u.avatar || '/logos/default.png'}" style="width:100px;height:100px;border-radius:50%;border:3px solid var(--p);object-fit:cover;margin-bottom:10px;">
+      <h1 class="title-game" style="margin:0;">${esc(u.pseudo)}</h1>
+      <div style="display:flex;justify-content:center;gap:15px;margin-top:10px;">
+        <div class="card" style="padding:10px 20px;"><b>${u.elo} ELO</b><br><small>${rankElo}</small></div>
+        <div class="card" style="padding:10px 20px;"><b>${u.correct}</b> / ${u.total}<br><small>Précision</small></div>
+        <div class="card" style="padding:10px 20px;"><b>${u.streak}</b><br><small>Série actuelle</small></div>
+      </div>
+    </div>
+    <div style="max-width:800px;margin:0 auto;">
+      <h3>Clips envoyés (${res.clips.length})</h3>
+      <div class="grid">${res.clips.map(c => `<div class="card" style="padding:15px;"><b>${esc(c.pseudo)}</b> (${c.rank})<br><small>${new Date(c.created).toLocaleDateString()}</small></div>`).join("") || "<p>Aucun clip.</p>"}</div>
+    </div>`;
+  } catch(e) { return `<div class="card empty"><h1>Erreur</h1></div>`; }
+}
+
+function render(){ 
+  if(view()==="profile"){
+    profileView().then(html => { $("#app").innerHTML = nav() + html + foot(); renderUserBadge(); });
+    return;
+  }
+  $("#app").innerHTML=nav()+(view()==="play"?playView():view()==="top"?topView():view()==="patchnotes"?patchnotesView():submitView())+foot(); 
+  if(view()==="submit")bindSubmit(); 
+  if(view()==="top")loadTopData(); 
+  renderUserBadge(); 
+}
+
+function patchnotesView(){ if(!S.patchnotes || !S.patchnotes.length) return `<div class="card empty"><h1 class="title-game">Aucun patch note</h1><p>Les mises à jour arriveront bientôt !</p></div>`; const list = S.patchnotes.map(p => `<div class="patch-card"><div class="patch-header"><div><h2 class="patch-title">${esc(p.title)}</h2><span class="patch-date">Publié le ${new Date(p.date).toLocaleDateString('fr-FR')}</span></div><span class="patch-ver">${esc(p.version)}</span></div><ul class="patch-list">${p.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>`).join(""); return `<div style="text-align:center;margin-bottom:30px;"><h1 class="title-game">Patch Notes</h1><p class="lead">Découvre toutes les nouveautés de ${esc(S.name)}.</p></div><div style="max-width:800px;margin:0 auto;">${list}</div>`; }
+
+const hd=(n,t,s)=>`<div class="step">${n?`<b>${n}</b>`:""}<div><h3>${t}</h3>${s?`<small>${s}</small>`:""}</div></div>`;
+const BL={
+ clip:n=>hd(n,"Le clip qui va me faire hésiter.","Entre 15 et 90 secondes, avec le son du jeu activé.")+`<div class="tabs"><span class="${f.tab==="up"?"on":""}" onclick="f.tab='up';keep()">⬆ Importer ma vidéo</span><span class="${f.tab==="yt"?"on":""}" onclick="f.tab='yt';keep()">Lien YouTube</span><span class="${f.tab==="medal"?"on":""}" onclick="f.tab='medal';keep()">Lien Medal</span></div>${f.tab==="up"?(f.file&&f.url?`<div class="vprev"><video src="${f.url}" controls playsinline preload="metadata"></video><label class="chg"><input type="file" id="file" accept="video/*" hidden>${esc(f.file.name)} · ${(f.file.size/1048576).toFixed(1)} Mo · <u>changer de vidéo</u></label></div>`:`<label class="drop" id="drop-zone"><input type="file" id="file" accept="video/*" hidden><div>⬆<br><b>Glisse ta vidéo ici</b><br>ou clique pour choisir un fichier<br><small>MP4, WebM ou MOV · taille libre</small></div></label>`):""}${f.tab==="yt"?`<input type="text" id="yt" placeholder="https://youtube.com/watch?v=..." value="${esc(f.yt||"")}" onchange="keep()">${ytId(f.yt||"")?`<div class="vprev"><iframe src="https://www.youtube-nocookie.com/embed/${ytId(f.yt)}" allowfullscreen></iframe></div>`:""}`:""}${f.tab==="medal"?`<input type="text" id="medal" placeholder="https://medal.tv/games/..." value="${esc(f.medal||"")}" onchange="keep()">${medalId(f.medal||"")?`<div class="vprev"><iframe src="https://medal.tv/clip/${medalId(f.medal)}/embed" allowfullscreen></iframe></div>`:""}`:""}<p class="note">🛡 Ne montre pas ton RANK.</p>`,
+ identity:n=>hd(n,"Qui se cache derrière le clip ?","Pour afficher ton nom et te joindre si ton clip est choisi.")+`<div class="two"><div><label class="f">Pseudo à afficher</label><input type="text" id="pseudo" placeholder="Ton pseudo" value="${esc(f.pseudo||"")}"></div><div><label class="f">Pseudo Discord</label><input type="text" id="discord" placeholder="ex. monpseudo" value="${esc(f.discord||"")}"></div></div>`,
+ platform:n=>hd(n,"Sur quelle plateforme joues-tu ?","Indique sur quel support tu as enregistré ce clip.")+`<div class="two"><div class="opt ${f.platform==="PC"?"on":""}" onclick="f.platform='PC';keep()"><i></i>PC</div><div class="opt ${f.platform==="Console"?"on":""}" onclick="f.platform='Console';keep()"><i></i>Console</div></div><label class="ck" style="margin-top:15px;color:#ff6b8b;"><input type="checkbox" id="smurf" ${f.smurf?"checked":""} onchange="f.smurf=this.checked;keep()"> 🚨 Mode Smurf</label>`,
+ rank:n=>hd(n,"Ton RANK. À eux de deviner.","Ton rank au moment où le clip a été enregistré.")+`<div class="ranks">${R.map(([r,c])=>`<div class="rk ${f.rank===r?"on":""}" style="--c:${c}" onclick="f.rank='${r}';f.div='';keep()">${gem(r)}${r}</div>`).join("")}</div>${f.rank&&f.rank!=="Radiant"?`<div class="divs">${[1,2,3].map(d=>`<div class="opt ${f.div==d?"on":""}" onclick="f.div=${d};keep()"><i></i>${d}</div>`).join("")}</div>`:""}${f.rank?`<p class="note">✔ ${esc(f.rank)}${f.div?" "+f.div:""}</p>`:""}`,
+ send:()=>`<label class="chk"><input type="checkbox" id="ok" ${f.ok?"checked":""}> Ce clip est le mien. J’autorise sa publication.</label><button class="go" id="send">Envoyer mon clip ›</button><div class="err" id="err">${esc(f.err)}</div>`
+};
+function submitView(){ let n=0,o=0;const items=S.submitBlocks.filter(b=>BL[b.id]).map(b=>`<div class="card ${b.w==="full"?"full":""}" style="order:${o++}">${BL[b.id](b.id==="send"?"":String(++n).padStart(2,"0"))}</div>`.replace(/^/,"")), W=S.submitBlocks.filter(b=>BL[b.id]);let out="",run=[]; const flush=()=>{if(!run.length)return;out+=`<div class="cols"><div class="col">${run.filter((_,i)=>i%2===0).join("")}</div><div class="col">${run.filter((_,i)=>i%2===1).join("")}</div></div>`;run=[]}; W.forEach((b,i)=>{if(b.w==="full"){flush();out+=items[i]}else run.push(items[i])});flush(); return `<div style="text-align:center;"><h1 class="title-game">Envoie ton clip à ${esc(S.name)}</h1><p class="lead">Ajoute ta vidéo, ton pseudo et ton rank. À nous de deviner.</p></div><div class="grid">${out}</div>`; }
+function keep(){f.pseudo=$("#pseudo")?.value??f.pseudo;f.discord=$("#discord")?.value??f.discord;f.yt=$("#yt")?.value??f.yt;f.medal=$("#medal")?.value??f.medal;f.ok=$("#ok")?.checked??f.ok;f.smurf=$("#smurf")?.checked??f.smurf;render()}
+
+function bindSubmit(){ const fi=$("#file"); if(fi) fi.onchange=()=>{ if(!fi.files[0])return; if(f.url)URL.revokeObjectURL(f.url); f.file=fi.files[0]; f.url=URL.createObjectURL(f.file); keep(); }; $("#send").onclick=send; const dropZone = document.getElementById("drop-zone"); if (dropZone) { dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.style.borderColor = "var(--p)"; dropZone.style.background = "color-mix(in srgb, var(--p) 10%, transparent)"; }); dropZone.addEventListener("dragleave", (e) => { e.preventDefault(); dropZone.style.borderColor = "var(--line)"; dropZone.style.background = "transparent"; }); dropZone.addEventListener("drop", (e) => { e.preventDefault(); dropZone.style.borderColor = "var(--line)"; dropZone.style.background = "transparent"; if (e.dataTransfer.files && e.dataTransfer.files.length > 0) { const file = e.dataTransfer.files[0]; if (file.type.startsWith("video/")) { if(f.url) URL.revokeObjectURL(f.url); f.file = file; f.url = URL.createObjectURL(file); keep(); } else { alert("Oups ! Ce n'est pas une vidéo."); } } }); } }
+
+async function send(){
+ f.pseudo=$("#pseudo").value.trim();f.discord=$("#discord").value.trim();f.yt=$("#yt")?.value.trim()??f.yt;f.medal=$("#medal")?.value.trim()??f.medal;f.ok=$("#ok").checked;f.smurf=$("#smurf")?.checked??false;
+ const e=m=>{f.err=m;$("#err").textContent=m};
+ if(f.tab==="yt"&&!ytId(f.yt||""))return e("Lien YouTube invalide."); if(f.tab==="medal"&&!medalId(f.medal||""))return e("Lien Medal invalide."); if(f.tab==="up"&&!f.file)return e("Ajoute une vidéo."); if(!f.pseudo)return e("Ajoute un pseudo."); if(!f.platform)return e("Choisis PC ou Console."); if(!f.rank||(f.rank!=="Radiant"&&!f.div))return e("Sélectionne ton rank."); if(!f.ok)return e("Coche la case.");
+ $("#send").disabled=true;$("#send").textContent="Envoi…";
+ try{ const fd=new FormData(); ["pseudo","discord","platform","rank"].forEach(k=>fd.append(k,f[k]||""));fd.append("div",f.rank==="Radiant"?0:f.div);fd.append("uid",uid);fd.append("smurf",f.smurf); if(f.tab==="yt")fd.append("yt",ytId(f.yt));else if(f.tab==="medal")fd.append("medal",f.medal);else fd.append("video",f.file); const r=await fetch("/api/clips",{method:"POST",body:fd}); if(!r.ok)throw new Error((await r.json()).error||r.status); f={tab:"up",platform:"",rank:"",div:"",file:null,err:"",smurf:false}; $("#app").innerHTML=nav()+`<div class="card empty"><h1 class="title-game">Clip envoyé ✓</h1><p>Merci ! La communauté peut maintenant deviner ton rank.</p><button class="btn pink" onclick="location.hash='play'">Jouer →</button></div>`+foot(); renderUserBadge(); fetch("/api/clips?uid="+encodeURIComponent(uid)).then(r=>r.json()).then(d=>clips=d); }catch(x){e("Erreur : "+(x.message||"réessaie"));$("#send").disabled=false;$("#send").textContent="Envoyer mon clip ›"}
+}
+
+function topView(){ return `<div style="text-align:center;"><h1 class="title-game">Classement des devineurs</h1><p class="lead">Les meilleurs enquêteurs de ${esc(S.name)}.</p></div><div class="card" id="lb-container"><div class="empty">Chargement...</div></div>`; }
+async function loadTopData(){ try { const data=await (await fetch("/api/leaderboard")).json(); const rows=data.map((u,i)=>`<div class="lb-row"><div style="display:flex;align-items:center;gap:10px;"><b>#${i+1}</b> ${u.avatar?`<img src="${u.avatar}" class="avatar-img">`:""} <span style="cursor:pointer;text-decoration:underline;" onclick="location.hash='u/${esc(u.pseudo)}'">${esc(u.pseudo)}</span> <span class="elo-badge">${u.elo} ELO</span></div><div><b>${u.correct}</b> / ${u.total} <small style="color:var(--mut)">(${Math.round(u.correct/u.total*100)}%)</small></div></div>`).join(""); $("#lb-container").innerHTML = rows || "<div class='empty'>Aucun vote.</div>"; } catch(e) { $("#lb-container").innerHTML = "<div class='empty'>Erreur.</div>"; } }
+
+function playView(){
+ let c = null; if (defiMode) { c = defiClips[defiCur]; } else { const unplayed = clips.filter(x => (filter==="all" || x.platform===filter) && !played[x.id]).sort((a,b)=>a.created-b.created); if (unplayed.length > 0) c = unplayed[cur % unplayed.length]; }
+ const B={
+  filters:()=>`<div class="bar"><div>${["all","PC","Console"].map(x=>`<button class="btn ${filter===x?"pink":""}" onclick="filter='${x}';cur=0;pick='';render()">${x==="all"?"Tous":x}</button>`).join(" ")} ${defiMode?`<button class="btn pink" onclick="stopDefi()">Quitter le défi</button>`:`<button class="btn" onclick="startDefi()">🎯 Mode Défi (10 clips)</button>`}</div><div class="pill">Série : 🔥 ${streak} ${streak>2?'<span class="badge">En feu !</span>':''} &nbsp;|&nbsp; Joués · ${Object.keys(played).length}</div></div>`,
+  info:()=>c?`<div class="bar"><div><b style="font-size:17px">${esc(c.pseudo)}</b><span class="pill">${esc(c.platform)}</span>${c.smurf?`<span class="pill smurf">SMURF 🚨</span>`:""}${played[c.id]?`<span class="pill">déjà joué</span>`:""}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">${!defiMode?`<button class="btn" style="padding:8px 12px; color:#ff6b8b;" onclick="reportClip('${c.id}')">🚩 Signaler</button><button class="btn" onclick="cur++;pick='';render()">Suivant →</button>`:`<b>Défi : ${defiCur+1}/${defiClips.length}</b>`}</div></div>`:"",
+  video:()=>c?`<div class="card" style="position:relative;">${c.yt ? `<div class="lazy-video" data-type="yt" data-id="${esc(c.yt)}" style="aspect-ratio:16/9;background:#000;border-radius:16px;display:grid;place-items:center;cursor:pointer;position:relative;overflow:hidden;"><img src="https://img.youtube.com/vi/${esc(c.yt)}/maxresdefault.jpg" style="width:100%;height:100%;object-fit:cover;opacity:0.6;"><div style="position:absolute;font-size:40px;color:white;text-shadow:0 2px 10px #000;">▶</div></div>` : c.medal ? `<div class="lazy-video" data-type="medal" data-id="${medalId(c.medal)}" style="aspect-ratio:16/9;background:#000;border-radius:16px;display:grid;place-items:center;cursor:pointer;position:relative;overflow:hidden;"><div style="position:absolute;font-size:40px;color:white;text-shadow:0 2px 10px #000;">▶</div></div>` : `<video src="${esc(c.url)}" controls playsinline></video>`}</div>`:`<div class="card empty"><h1 class="title-game">Tout est joué !</h1><p>Tu as deviné tous les clips. Reviens plus tard !</p><br><button class="btn pink" onclick="location.hash='submit'">Envoyer un clip</button></div>`,
+  ranks:()=>c?`<div class="card"><div class="ranks nine" id="pr">${R.map(([r,col])=>`<div class="rk ${pick===r?"on":""}" data-r="${r}" style="--c:${col}" onclick="pickRank('${r}')">${gem(r)}${r}</div>`).join("")}</div><button class="go" id="val" style="margin-top:14px" ${pick?"":"disabled"} onclick="validate('${c.id}')">Valider mon RANK →</button></div>`:""
+ };
+ return `<div style="text-align:center;"><h1 class="title-game">À toi de trouver le vrai rank</h1><p class="lead">Un clip. Ton instinct. La révélation.</p></div><div class="stack">${S.playBlocks.map(k=>B[k]?.()||"").join("")}</div>`;
+}
+
+document.addEventListener('click', e => { const lazy = e.target.closest('.lazy-video'); if (!lazy) return; const type = lazy.dataset.type; const id = lazy.dataset.id; const iframe = document.createElement('iframe'); iframe.style = "width:100%;aspect-ratio:16/9;border:0;border-radius:16px;"; iframe.allow = "autoplay;encrypted-media;fullscreen"; iframe.allowFullscreen = true; if (type === 'yt') iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`; if (type === 'medal') iframe.src = `https://medal.tv/clip/${id}/embed?autoplay=1`; lazy.replaceWith(iframe); });
+document.addEventListener('keydown', e => { if (view() !== 'play' || !clips.length) return; if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return; if (e.key >= '1' && e.key <= '9') { const idx = parseInt(e.key) - 1; if (R[idx]) pickRank(R[idx][0]); } if (e.key === 'Enter') { const btn = document.getElementById('val'); if (btn && !btn.disabled) btn.click(); } });
+function pickRank(r){pick=r;document.querySelectorAll("#pr .rk").forEach(e=>e.classList.toggle("on",e.dataset.r===r));$("#val").disabled=false}
+
+function startDefi(){ if(!myPseudo){ openProfile(); return; } let pool = clips.filter(c => (filter==="all" || c.platform===filter) && !played[c.id]); pool.sort(() => Math.random() - 0.5); defiClips = pool.slice(0, 10); if (defiClips.length === 0) return alert("Tu as déjà joué à tous les clips !"); defiMode=true; defiCur=0; defiScore=0; pick=""; render(); }
+function stopDefi(){ defiMode=false; render(); }
+async function reportClip(id){ if(!confirm("Signaler ce clip ?")) return; try { await fetch("/api/clips/"+id+"/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({reason:"Signalement"})}); alert("Signalé !"); } catch(e) {} }
+
+async function validate(id){
+ if (played[id]) return alert("Tu as déjà voté !"); const c=clips.find(x=>x.id===id);if(!c)return; if(!myPseudo){ openProfile(); return; }
+ const r=await fetch("/api/clips/"+id+"/vote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid,pseudo:myPseudo,avatar:myAvatar,rank:pick})});
+ if(!r.ok)return alert("Erreur."); const d=await r.json();played[id]=d.mine;sv("om_played",played); const ok=d.mine===d.rank;
+ if(ok){ playSound('success'); streak++; defiScore++; confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#b026ff', '#ffffff', '#d17aff', '#2fcf86'] }); } else { playSound('fail'); streak=0; document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 500); }
+ sv("om_streak",streak);
+ if(defiMode){ modalDefi(d,ok); } else { modal(d,ok, id); }
+}
+function modalDefi(d,ok){ const m=document.createElement("div");m.className="modal"; m.innerHTML=`<div class="mb"><div class="close-btn" id="x">✕</div><div class="res ${ok?"ok":"ko"}">${ok?"BIEN JOUÉ !":"RATÉ !"}</div>${d.smurf?`<div style="text-align:center;color:#b026ff;font-weight:800;margin-bottom:10px;">🚨 C'ÉTAIT UN SMURF !</div>`:""}<p style="text-align:center;font-size:18px;font-weight:800;">${ok?"✔":"✖"} ${d.rank} ${d.div||""}</p><button class="go" id="nx" style="margin-top:14px">${defiCur<defiClips.length-1?"Clip suivant ("+(defiCur+2)+"/"+defiClips.length+") →":"Voir mon score final 🏆"}</button></div>`; document.body.appendChild(m); m.querySelector("#x").onclick=()=>{m.remove();stopDefi()}; m.querySelector("#nx").onclick=()=>{ m.remove(); if(defiCur<defiClips.length-1){ defiCur++; pick=""; render(); } else { endDefi(); } }; }
+function endDefi(){ $("#app").innerHTML=nav()+`<div class="card empty"><h1 class="title-game">Défi terminé !</h1><p style="font-size:24px;margin:20px 0;">Score : <b style="color:var(--p)">${defiScore} / ${defiClips.length}</b></p><div style="display:flex;gap:10px;justify-content:center;"><button class="btn pink" onclick="startDefi()">Recommencer</button> <button class="btn" onclick="stopDefi()">Quitter</button></div></div>`+foot(); renderUserBadge(); defiMode=false; }
+
+function modal(d,ok,clipId){
+ const my=d.mine,t=d.tally,tot=Object.values(t).reduce((a,b)=>a+b,0);
+ const rows=R.map(([r,col])=>{const k=t[r]||0,p=tot?Math.round(k/tot*100):0;return `<div class="vr" style="--c:${col}"><div><span>${r}${r===my?` <small style="color:var(--p2)">TON CHOIX</small>`:""}</span><b>${p} % <small style="color:var(--mut)">(${k})</small></b></div><div class="t"><i style="width:${p}%"></i></div></div>`}).join("");
+ const m=document.createElement("div");m.className="modal";
+ m.innerHTML=`<div class="mb"><div class="close-btn" id="x">✕</div><div class="res ${ok?"ok":"ko"}">${ok?"BIEN JOUÉ !":"RATÉ !"}</div>${d.smurf?`<div style="text-align:center;color:#b026ff;font-weight:800;margin-bottom:12px;">🚨 C'ÉTAIT UN SMURF !</div>`:""}${streak>1?`<div style="text-align:center;color:#b026ff;font-weight:800;margin-bottom:12px;">🔥 Série : ${streak} d'affilée !</div>`:""}<div class="cmp"><div><small>TON CHOIX</small>${gem(my)}<b>${my}</b></div><div class="g"><small>SON VRAI RANK</small>${gem(d.rank)}<b>${d.rank}${d.div?" "+d.div:""}</b></div></div><div class="acc" id="acc"><span>Voir les votes du public</span><span>${tot} vote${tot>1?"s":""} ⌄</span></div><div id="vt" hidden>${rows}<small style="color:var(--mut)">Votes du public au moment de ta validation.</small></div><div class="comments-box" id="cmt-box"><small style="color:var(--mut)">Discussion :</small><div id="cmt-list" style="margin-top:8px;"></div><div style="display:flex;gap:8px;margin-top:8px;"><input type="text" id="cmt-input" placeholder="Laisse un commentaire..." style="padding:8px; font-size:12px;"><button class="btn" onclick="sendComment('${clipId}')" style="padding:8px 12px;">Envoyer</button></div></div><div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;"><button class="btn" id="share">📤 Partager</button><button class="btn" id="report" style="color:#ff6b8b">🚩 Signaler</button><button class="go" id="nx" style="flex:1;min-width:120px">Next →</button></div></div>`;
+ document.body.appendChild(m); loadComments(clipId);
+ m.querySelector("#acc").onclick=()=>{const v=m.querySelector("#vt");v.hidden=!v.hidden}; m.querySelector("#x").onclick=()=>m.remove(); m.querySelector("#nx").onclick=()=>{m.remove();cur++;pick="";render();}; m.querySelector("#share").onclick=()=>{ navigator.clipboard.writeText(location.origin+"#play"); m.querySelector("#share").textContent="✅ Lien copié !"; }; m.querySelector("#report").onclick=async()=>{ await reportClip(clipId); m.querySelector("#report").textContent="✅ Signalé"; };
+}
+async function loadComments(clipId){ try { const r = await fetch("/api/clips/"+clipId+"/comments"); const cmts = await r.json(); const list = $("#cmt-list"); if(list) list.innerHTML = cmts.length ? cmts.map(c => `<div class="cmt"><b>${esc(c.pseudo)}</b> : ${esc(c.text)}</div>`).join("") : "<small style='color:var(--mut)'>Aucun commentaire.</small>"; } catch(e) {} }
+async function sendComment(clipId){ const input = $("#cmt-input"); if(!input.value.trim()) return; await fetch("/api/clips/"+clipId+"/comment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pseudo:myPseudo,text:input.value})}); input.value = ""; loadComments(clipId); }
+addEventListener("hashchange",()=>{pick="";render()});
+(async()=>{ try{S={...S,...await (await fetch("/api/settings")).json()}}catch(e){} try{clips=await (await fetch("/api/clips?uid="+encodeURIComponent(uid))).json()}catch(e){} apply();render(); if(!ls("om_onboarded", false)){ if(myPseudo) sv("om_onboarded", true); else setTimeout(showOnboarding, 250); } })();
+</script></body></html>

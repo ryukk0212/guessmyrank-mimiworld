@@ -1,0 +1,21 @@
+{
+  "name": "Mimi World · Guess My Rank",
+  "short_name": "Mimi World",
+  "description": "Devine le rang des joueurs sur Valorant avec Mimi World !",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050005",
+  "theme_color": "#b026ff",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

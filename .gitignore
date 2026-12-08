@@ -1,0 +1,4 @@
+git config --global user.email "you@example.com"node_modules/
+data/
+uploads/
+.env
